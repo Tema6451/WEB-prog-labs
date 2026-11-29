@@ -51,7 +51,7 @@ def test_get_users_200_empty(client: TestClient):
 def test_get_users_200_with_data(client: TestClient):
     client.post(
         "/users",
-        json={"name": "A", "email": "a@e.com", "age": 20},
+        json={"name": "Test", "email": "a@e.com", "age": 20},
     )
     response = client.get("/users")
     assert response.status_code == 200
@@ -81,7 +81,7 @@ def test_put_user_200(client: TestClient, existing_user):
 def test_put_user_404(client: TestClient):
     response = client.put(
         "/users/999",
-        json={"name": "X", "email": "x@e.com", "age": 20},
+        json={"name": "Test", "email": "x@e.com", "age": 20},
     )
     assert response.status_code == 404
 
