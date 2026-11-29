@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    image: lab3-validation:latest
+    container_name: lab3-validation
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
