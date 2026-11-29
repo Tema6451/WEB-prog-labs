@@ -10,10 +10,7 @@ from app.database import Base, get_db
 from app.main import app
 from app.models import User
 
-
-TEST_DATABASE_URL = settings.database_url.replace("/app_db", "/app_db_test")
-
-engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
+engine = create_engine(settings.database_url, pool_pre_ping=True)
 TestingSessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
