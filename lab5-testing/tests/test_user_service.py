@@ -84,29 +84,29 @@ def test_update_user_success(service, mock_repo):
 def test_update_user_not_found(service, mock_repo):
     mock_repo.get_by_id.return_value = None
 
-    result = service.update_user(999, UserUpdate(name="X", email="x@e.com", age=20))
+    result = service.update_user(999, UserUpdate(name="Test", email="x@e.com", age=20))
 
     assert result is None
     mock_repo.update.assert_not_called()
 
 
 def test_update_user_duplicate_email_from_other_user(service, mock_repo):
-    existing = User(id=1, name="A", email="a@e.com", age=20)
-    other = User(id=2, name="B", email="b@e.com", age=30)
+    existing = User(id=1, name="Aa", email="a@e.com", age=20)
+    other = User(id=2, name="Bb", email="b@e.com", age=30)
     mock_repo.get_by_id.return_value = existing
     mock_repo.get_by_email.return_value = other
 
     with pytest.raises(EmailAlreadyExistsError):
-        service.update_user(1, UserUpdate(name="A", email="b@e.com", age=20))
+        service.update_user(1, UserUpdate(name="Aa", email="b@e.com", age=20))
 
 
 def test_update_user_same_email_no_conflict(service, mock_repo):
-    existing = User(id=1, name="A", email="a@e.com", age=20)
+    existing = User(id=1, name="Aa", email="a@e.com", age=20)
     mock_repo.get_by_id.return_value = existing
     mock_repo.get_by_email.return_value = existing
     mock_repo.update.return_value = existing
 
-    result = service.update_user(1, UserUpdate(name="A", email="a@e.com", age=21))
+    result = service.update_user(1, UserUpdate(name="Aa", email="a@e.com", age=21))
 
     assert result is existing
 
