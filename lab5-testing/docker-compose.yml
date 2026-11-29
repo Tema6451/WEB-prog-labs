@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lab5-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-init:
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: postgres
+    command: >
+      psql -h db -U postgres -d postgres
+      -c "SELECT 1 FROM pg_database WHERE datname = 'app_db_test'"
+      -c "SELECT 1 FROM pg_database WHERE datname = 'app_db_test' \gset"
+    entrypoint: ["/bin/sh", "-c"]
+    restart: "no"
+    command: >
+      /bin/sh -c "
+      PGPASSWORD=postgres psql -h db -U postgres -tc \"SELECT 1 FROM pg_database WHERE datname = 'app_db_test'\" | grep -q 1 || PGPASSWORD=postgres psql -h db -U postgres -c \"CREATE DATABASE app_db_test\"
+      "
+
+  api:
+    build: .
+    image: lab5-testing:latest
+    container_name: lab5-api
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
