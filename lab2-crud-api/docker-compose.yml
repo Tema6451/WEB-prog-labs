@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    image: lab2-crud-api:latest
+    container_name: lab2-crud-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
