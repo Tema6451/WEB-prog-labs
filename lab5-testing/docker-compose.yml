@@ -23,16 +23,10 @@ services:
         condition: service_healthy
     environment:
       PGPASSWORD: postgres
-    command: >
-      psql -h db -U postgres -d postgres
-      -c "SELECT 1 FROM pg_database WHERE datname = 'app_db_test'"
-      -c "SELECT 1 FROM pg_database WHERE datname = 'app_db_test' \gset"
-    entrypoint: ["/bin/sh", "-c"]
     restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
     command: >
-      /bin/sh -c "
-      PGPASSWORD=postgres psql -h db -U postgres -tc \"SELECT 1 FROM pg_database WHERE datname = 'app_db_test'\" | grep -q 1 || PGPASSWORD=postgres psql -h db -U postgres -c \"CREATE DATABASE app_db_test\"
-      "
+      psql -h db -U postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'app_db_test'" | grep -q 1 || psql -h db -U postgres -c "CREATE DATABASE app_db_test"
 
   api:
     build: .
