@@ -7,6 +7,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.errors import BusinessError
 
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
+
 logger = logging.getLogger("lab6")
 
 
@@ -41,3 +44,13 @@ def register_handlers(app: FastAPI) -> None:
     async def unhandled_error_handler(request: Request, exc: Exception):
         logger.exception("Необработанная ошибка %s %s", request.method, request.url.path)
         return error_response(status.HTTP_500_INTERNAL_SERVER_ERROR, "internal_error", "Внутренняя ошибка сервера")
+
+    @app.exception_handler(StaleDataError)
+    async def stale_data_handler(request: Request, exc: StaleDataError):
+        logger.warning("Конфликт версий %s %s", request.method, request.url.path)
+        return error_response(409, "conflict", "Данные изменены другим запросом, повторите попытку")
+
+    @app.exception_handler(IntegrityError)
+    async def integrity_error_handler(request: Request, exc: IntegrityError):
+        logger.warning("Нарушение целостности %s %s", request.method, request.url.path)
+        return error_response(409, "conflict", "Нарушение ограничения целостности данных")
