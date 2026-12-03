@@ -7,7 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.errors import BusinessError
 
-logger = logging.getLogger("lab4")
+logger = logging.getLogger("lab6")
 
 
 def error_response(status_code: int, error_type: str, message: str, details: list | None = None) -> JSONResponse:
