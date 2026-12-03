@@ -5,6 +5,9 @@ from app.database import get_db
 from app.repositories.user_repository import UserRepository
 from app.schemas import User, UserCreate, UserUpdate
 from app.services.user_service import UserService
+from app.api.deps import get_current_user
+from app.errors import ForbiddenError
+from fastapi import Response
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -32,14 +35,30 @@ async def get_user(user_id: int, service: UserService = Depends(get_user_service
 
 
 @router.put("/{user_id}", response_model=User)
-async def update_user(user_id: int, payload: UserUpdate, service: UserService = Depends(get_user_service)):
-    user = service.update_user(user_id, payload)
+async def update_user(
+    user_id: int,
+    payload: UserUpdate,
+    service: UserService = Depends(get_user_service),
+    current_user: User = Depends(get_current_user),
+):
+    user = service.get_user(user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
-    return user
+    if current_user.id != user_id and current_user.role != "admin":
+        raise ForbiddenError()
+    return service.update_user(user_id, payload)
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: int, service: UserService = Depends(get_user_service)):
-    if not service.delete_user(user_id):
+async def delete_user(
+    user_id: int,
+    service: UserService = Depends(get_user_service),
+    current_user: User = Depends(get_current_user),
+):
+    user = service.get_user(user_id)
+    if user is None:
         raise HTTPException(status_code=404, detail="Пользователь не найден")
+    if current_user.id != user_id and current_user.role != "admin":
+        raise ForbiddenError()
+    service.delete_user(user_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
