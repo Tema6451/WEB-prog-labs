@@ -10,9 +10,6 @@ from app.database import Base, get_db
 from app.main import app
 from app.models import User
 
-
-from sqlalchemy.orm import Session as SASession
-
 TEST_DB_NAME = "app_db_test"
 
 admin_url = settings.database_url.rsplit("/", 1)[0] + "/postgres"
@@ -54,11 +51,10 @@ def db_session() -> Generator[Session, None, None]:
 @pytest.fixture()
 def client(db_session: Session) -> Generator[TestClient, None, None]:
     def override_get_db():
-        new_session = SASession(bind=db_session.get_bind())
         try:
-            yield new_session
+            yield db_session
         finally:
-            new_session.close()
+            pass
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
@@ -73,3 +69,28 @@ def existing_user(db_session: Session) -> User:
     db_session.commit()
     db_session.refresh(user)
     return user
+
+
+@pytest.fixture()
+def user_token(client: TestClient) -> str:
+    client.post(
+        "/auth/register",
+        json={"name": "Owner", "email": "owner@example.com", "age": 25, "password": "secret123"},
+    )
+    return client.post(
+        "/auth/login", data={"username": "owner@example.com", "password": "secret123"}
+    ).json()["access_token"]
+
+
+@pytest.fixture()
+def admin_token(client: TestClient, db_session: Session) -> str:
+    client.post(
+        "/auth/register",
+        json={"name": "Admin", "email": "admin@example.com", "age": 30, "password": "secret123"},
+    )
+    user = db_session.query(User).filter(User.email == "admin@example.com").first()
+    user.role = "admin"
+    db_session.commit()
+    return client.post(
+        "/auth/login", data={"username": "admin@example.com", "password": "secret123"}
+    ).json()["access_token"]
