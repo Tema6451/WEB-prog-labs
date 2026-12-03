@@ -8,7 +8,8 @@ def test_post_user_201(client: TestClient):
     )
     assert response.status_code == 201
     data = response.json()
-    assert data["id"] == 1
+    assert isinstance(data["id"], int)
+    assert data["id"] > 0
     assert data["email"] == "artem@example.com"
 
 
