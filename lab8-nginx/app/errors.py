@@ -23,3 +23,8 @@ class UserNotFoundError(BusinessError):
     status_code = 404
     error_type = "not_found"
     message = "Пользователь не найден"
+
+class ForbiddenError(BusinessError):
+    status_code = 403
+    error_type = "forbidden"
+    message = "Недостаточно прав для выполнения операции"
