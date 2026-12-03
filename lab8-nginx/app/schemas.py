@@ -22,6 +22,7 @@ class User(UserCreate):
     id: int
 
     model_config = ConfigDict(from_attributes=True)
+    role: str = "user"
 
 
 class Token(BaseModel):
