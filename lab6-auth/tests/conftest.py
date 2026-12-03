@@ -2,7 +2,7 @@ from typing import Generator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, Session
 
 from app.config import settings
@@ -10,7 +10,21 @@ from app.database import Base, get_db
 from app.main import app
 from app.models import User
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+TEST_DB_NAME = "app_db_test"
+
+admin_url = settings.database_url.rsplit("/", 1)[0] + "/postgres"
+test_url = settings.database_url.rsplit("/", 1)[0] + "/" + TEST_DB_NAME
+
+admin_engine = create_engine(admin_url, isolation_level="AUTOCOMMIT")
+with admin_engine.connect() as conn:
+    exists = conn.execute(
+        text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": TEST_DB_NAME}
+    ).scalar()
+    if not exists:
+        conn.execute(text(f'CREATE DATABASE {TEST_DB_NAME}'))
+admin_engine.dispose()
+
+engine = create_engine(test_url, pool_pre_ping=True)
 TestingSessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
@@ -18,6 +32,7 @@ TestingSessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=Fals
 def setup_test_database():
     Base.metadata.create_all(bind=engine)
     yield
+    Base.metadata.drop_all(bind=engine)
 
 
 @pytest.fixture()
