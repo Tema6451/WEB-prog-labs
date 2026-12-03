@@ -8,9 +8,10 @@ from app.models import User
 from tests.conftest import engine
 
 
-def make_user(client: TestClient) -> int:
+def make_user(client: TestClient, n: int = 0) -> int:
     resp = client.post(
-        "/users", json={"name": "Author", "email": "author@example.com", "age": 30}
+        "/users",
+        json={"name": f"Author{n}", "email": f"author{n}@example.com", "age": 30},
     )
     return resp.json()["id"]
 
@@ -52,11 +53,12 @@ def test_list_with_author(client: TestClient):
 
 
 def test_n_plus_one_query_count(client: TestClient):
-    uid = make_user(client)
-    client.post(
-        "/posts/bulk",
-        json={"user_id": uid, "posts": [{"title": f"T{i}", "body": "b"} for i in range(5)]},
-    )
+    for i in range(5):
+        uid = make_user(client, i)
+        client.post(
+            "/posts/bulk",
+            json={"user_id": uid, "posts": [{"title": f"T{i}", "body": "b"}]},
+        )
 
     counts = {"naive": 0, "optimized": 0}
     target = {"mode": None}
