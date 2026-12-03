@@ -15,6 +15,7 @@ class User(Base):
     age: Mapped[int] = mapped_column(Integer)
     hashed_password: Mapped[str | None] = mapped_column(String(128), nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default="user")
 
     posts: Mapped[list["Post"]] = relationship(back_populates="author")
 
