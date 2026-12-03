@@ -24,7 +24,7 @@ services:
       - "8000:8000"
     environment:
       DB_HOST: db
-      SECRET_KEY: lab6-dev-secret-key
+      SECRET_KEY: lab6-dev-secret-key-32-bytes-long!!
     depends_on:
       db:
         condition: service_healthy
