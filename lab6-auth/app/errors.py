@@ -12,3 +12,9 @@ class EmailAlreadyExistsError(BusinessError):
     status_code = 409
     error_type = "conflict"
     message = "Пользователь с таким email уже существует"
+
+
+class InvalidCredentialsError(BusinessError):
+    status_code = 401
+    error_type = "unauthorized"
+    message = "Неверный email или пароль"
