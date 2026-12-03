@@ -18,3 +18,8 @@ class InvalidCredentialsError(BusinessError):
     status_code = 401
     error_type = "unauthorized"
     message = "Неверный email или пароль"
+
+class UserNotFoundError(BusinessError):
+    status_code = 404
+    error_type = "not_found"
+    message = "Пользователь не найден"
