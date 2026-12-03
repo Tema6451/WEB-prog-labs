@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from datetime import datetime
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=2, max_length=50)
