@@ -8,10 +8,11 @@ from app.models import User
 from tests.conftest import engine
 
 
-def make_user(client: TestClient, n: int = 0) -> int:
+def make_user(client: TestClient, n: int | None = None) -> int:
+    suffix = "" if n is None else str(n)
     resp = client.post(
         "/users",
-        json={"name": f"Author{n}", "email": f"author{n}@example.com", "age": 30},
+        json={"name": f"Author{suffix}", "email": f"author{suffix}@example.com", "age": 30},
     )
     return resp.json()["id"]
 
