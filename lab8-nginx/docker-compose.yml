@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: lab7-db
+    container_name: lab8-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -18,17 +18,26 @@ services:
 
   api:
     build: .
-    image: lab7-transactions:latest
-    container_name: lab7-api
-    ports:
-      - "8000:8000"
+    image: lab8-nginx-api:latest
+    container_name: lab8-api
     environment:
       DB_HOST: db
-      SECRET_KEY: lab7-dev-secret-key-32-bytes-long!!
-      SQL_ECHO: "1"
+      SECRET_KEY: lab8-dev-secret-key-32-bytes-long!!
+      SQL_ECHO: "0"
+      CORS_ORIGINS: https://localhost,http://localhost:3000
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    container_name: lab8-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - api
     restart: unless-stopped
 
 volumes:
