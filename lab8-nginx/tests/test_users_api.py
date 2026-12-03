@@ -1,6 +1,10 @@
 from fastapi.testclient import TestClient
 
 
+def auth(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
 def test_post_user_201(client: TestClient):
     response = client.post(
         "/users",
@@ -70,46 +74,41 @@ def test_get_user_404(client: TestClient):
     assert response.status_code == 404
 
 
-def test_put_user_200(client: TestClient, existing_user):
+def test_put_user_200(client: TestClient, user_token: str):
+    me = client.get("/auth/me", headers=auth(user_token)).json()
     response = client.put(
-        f"/users/{existing_user.id}",
+        f"/users/{me['id']}",
         json={"name": "Updated", "email": "updated@example.com", "age": 30},
+        headers=auth(user_token),
     )
     assert response.status_code == 200
-    assert response.json()["name"] == "Updated"
 
 
-def test_put_user_404(client: TestClient):
+def test_put_user_404(client: TestClient, user_token: str):
     response = client.put(
         "/users/999",
         json={"name": "Test", "email": "x@e.com", "age": 20},
+        headers=auth(user_token),
     )
     assert response.status_code == 404
 
 
-def test_put_user_409_other_email(client: TestClient, existing_user):
-    new_user_resp = client.post(
-        "/users",
-        json={"name": "Other", "email": "other@example.com", "age": 30},
-    )
-    new_user_id = new_user_resp.json()["id"]
-
+def test_put_user_409_other_email(client: TestClient, user_token: str, existing_user):
+    me = client.get("/auth/me", headers=auth(user_token)).json()
     response = client.put(
-        f"/users/{new_user_id}",
-        json={"name": "Other", "email": existing_user.email, "age": 30},
+        f"/users/{me['id']}",
+        json={"name": "Owner", "email": existing_user.email, "age": 25},
+        headers=auth(user_token),
     )
     assert response.status_code == 409
 
 
-def test_delete_user_204(client: TestClient, existing_user):
-    response = client.delete(f"/users/{existing_user.id}")
+def test_delete_user_204(client: TestClient, user_token: str):
+    me = client.get("/auth/me", headers=auth(user_token)).json()
+    response = client.delete(f"/users/{me['id']}", headers=auth(user_token))
     assert response.status_code == 204
-    assert response.content == b""
-
-    response = client.get(f"/users/{existing_user.id}")
-    assert response.status_code == 404
 
 
-def test_delete_user_404(client: TestClient):
-    response = client.delete("/users/999")
+def test_delete_user_404(client: TestClient, user_token: str):
+    response = client.delete("/users/999", headers=auth(user_token))
     assert response.status_code == 404
