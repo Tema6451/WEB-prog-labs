@@ -30,3 +30,10 @@ class PostRepository:
         for post in posts:
             _ = post.author.name
         return posts
+
+    def get_by_id(self, post_id: int) -> Post | None:
+        return self.db.get(Post, post_id)
+
+    def delete(self, post: Post) -> None:
+        self.db.delete(post)
+        self.db.commit()
