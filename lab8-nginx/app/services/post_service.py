@@ -28,3 +28,9 @@ class PostService:
             )
             for p in posts
         ]
+
+    def get_post(self, post_id: int) -> Post | None:
+        return self.post_repo.get_by_id(post_id)
+
+    def delete_post(self, post: Post) -> None:
+        self.post_repo.delete(post)
