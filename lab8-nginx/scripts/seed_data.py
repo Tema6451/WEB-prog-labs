@@ -12,6 +12,8 @@ def main() -> None:
             session.add(user)
             session.commit()
             session.refresh(user)
+        user.role = "admin"
+        session.commit()
         existing = session.query(Post).filter(Post.user_id == user.id).count()
         if existing == 0:
             posts = [
@@ -20,7 +22,7 @@ def main() -> None:
             ]
             session.add_all(posts)
             session.commit()
-        print(f"user_id={user.id} posts={session.query(Post).filter(Post.user_id == user.id).count()}")
+        print(f"user_id={user.id} role={user.role} posts={session.query(Post).filter(Post.user_id == user.id).count()}")
 
 
 if __name__ == "__main__":
