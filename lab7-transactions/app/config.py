@@ -9,11 +9,11 @@ class Settings(BaseSettings):
     db_user: str = "postgres"
     db_password: str = "postgres"
     db_name: str = "app_db"
-
     secret_key: str = "dev-secret-key-change-me"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
-
+    sql_echo: bool = False
+    
     @property
     def database_url(self) -> str:
         return f"postgresql+psycopg2://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
