@@ -10,6 +10,9 @@ from app.database import Base, get_db
 from app.main import app
 from app.models import User
 
+
+from sqlalchemy.orm import Session as SASession
+
 TEST_DB_NAME = "app_db_test"
 
 admin_url = settings.database_url.rsplit("/", 1)[0] + "/postgres"
@@ -51,10 +54,11 @@ def db_session() -> Generator[Session, None, None]:
 @pytest.fixture()
 def client(db_session: Session) -> Generator[TestClient, None, None]:
     def override_get_db():
+        new_session = SASession(bind=db_session.get_bind())
         try:
-            yield db_session
+            yield new_session
         finally:
-            pass
+            new_session.close()
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
