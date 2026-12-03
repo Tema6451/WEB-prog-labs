@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
     sql_echo: bool = False
+    cors_origins: str = "https://localhost"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
     
     @property
     def database_url(self) -> str:
